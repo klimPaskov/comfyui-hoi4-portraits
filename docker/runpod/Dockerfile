@@ -7,6 +7,12 @@
 ARG BASE_IMAGE=runpod/comfyui:4.0.0-comfyuiv0.45.0-cuda12.8
 FROM ${BASE_IMAGE}
 
+# Links the published package to this repository, which lets the workflow token publish it and makes it public with
+# the repository.
+LABEL org.opencontainers.image.source="https://github.com/klimPaskov/comfyui-hoi4-portraits"
+LABEL org.opencontainers.image.description="ComfyUI with the HOI4 portrait nodes and workflows built in, for RunPod Pods"
+LABEL org.opencontainers.image.licenses="MIT"
+
 ENV HOI4_PORTRAITS_ROOT=/opt/hoi4-portraits
 COPY models.json pyproject.toml ${HOI4_PORTRAITS_ROOT}/
 COPY scripts/ ${HOI4_PORTRAITS_ROOT}/scripts/
