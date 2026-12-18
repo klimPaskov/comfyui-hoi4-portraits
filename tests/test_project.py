@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import shutil
 import sys
 import tempfile
 import types
@@ -25,6 +26,10 @@ from scripts.release import build_release_artifacts
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_DIR = ROOT / "workflows"
+
+
+def install_workflows_ids() -> list[str]:
+    return [name[: -len(".json")] for name in install_workflows.WORKFLOW_FILENAMES]
 
 
 class WorkflowTests(unittest.TestCase):
@@ -302,9 +307,12 @@ class InstallerTests(unittest.TestCase):
             target.mkdir(parents=True)
             (target / "identity_test_bad.json").write_text("{}")
             self.assertEqual(install_workflows.main(["--comfyui-root", str(comfy_root)]), 0)
-            installed = sorted(target.glob("*.json"))
+            installed = sorted(path for path in target.glob("*.json") if not path.name.endswith(".api.json"))
             self.assertEqual([path.stem for path in installed], sorted(build_workflows.BUILDERS))
-            self.assertFalse(any(path.name.endswith(".api.json") for path in installed))
+            self.assertEqual(
+                sorted(path.name for path in target.glob("*.api.json")),
+                sorted(f"{name}.api.json" for name in build_workflows.BUILDERS),
+            )
             self.assertFalse((target / "manifest.json").exists())
             self.assertFalse((target / "identity_test_bad.json").exists())
             self.assertTrue((comfy_root / "custom_nodes/hoi4_portraits/__init__.py").is_file())
@@ -353,7 +361,10 @@ class InstallerTests(unittest.TestCase):
         runpod = set(build_release_artifacts._runpod_files())
         self.assertFalse(any(name.startswith("tests/") for name in runpod))
         self.assertNotIn("workflows/manifest.json", runpod)
-        self.assertFalse(any(name.endswith(".api.json") for name in runpod))
+        self.assertEqual(
+            {name for name in runpod if name.endswith(".api.json")},
+            {f"workflows/{name}.api.json" for name in install_workflows_ids()},
+        )
 
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / "consumer.zip"
@@ -423,6 +434,47 @@ class InstallerTests(unittest.TestCase):
             label = quant or ("Full distilled" if variant == "full" else "FP8 distilled")
             self.assertIn(f"{label}", local_install)
             self.assertIn(f"| {minimum_gb:g} GB |", local_install)
+
+    def test_installer_installs_api_workflows_and_variant_patches_them(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            comfy_root = Path(directory) / "ComfyUI"
+            comfy_root.mkdir()
+            (comfy_root / "main.py").write_text("", encoding="utf-8")
+            self.assertEqual(install_workflows.main(["--comfyui-root", str(comfy_root)]), 0)
+            folder = comfy_root / "user/default/workflows/hoi4_portraits"
+            for workflow_id in install_workflows_ids():
+                self.assertTrue((folder / f"{workflow_id}.api.json").is_file())
+            # A second install keeps them, it does not treat them as stale.
+            self.assertEqual(install_workflows.main(["--comfyui-root", str(comfy_root)]), 0)
+            self.assertTrue((folder / "hoi4_portrait_source.api.json").is_file())
+            self.assertEqual(apply_variant.main(["--comfyui-root", str(comfy_root), "--variant", "gguf"]), 0)
+            for workflow_id in install_workflows_ids():
+                api = json.loads((folder / f"{workflow_id}.api.json").read_text(encoding="utf-8"))
+                loaders = [n for n in api.values() if n.get("class_type") in apply_variant.LOADER_CLASSES]
+                self.assertTrue(loaders)
+                for node in loaders:
+                    self.assertEqual(node["class_type"], "UnetLoaderGGUF")
+                    self.assertTrue(node["inputs"]["unet_name"].endswith(".gguf"))
+
+    def test_installer_accepts_a_package_without_api_workflows(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            comfy_root = Path(directory) / "ComfyUI"
+            comfy_root.mkdir()
+            (comfy_root / "main.py").write_text("", encoding="utf-8")
+            real_root = install_workflows.ROOT
+            package = Path(directory) / "package"
+            (package / "workflows").mkdir(parents=True)
+            for name in install_workflows.WORKFLOW_FILENAMES:
+                (package / "workflows" / name).write_bytes((real_root / "workflows" / name).read_bytes())
+            for sub in ("backgrounds", "custom_nodes"):
+                shutil.copytree(real_root / sub, package / sub, ignore=shutil.ignore_patterns("__pycache__"))
+            (package / "source_portrait.jpg").write_bytes(
+                (real_root / "docs/assets/examples/source_portrait.jpg").read_bytes()
+            )
+            with mock.patch.object(install_workflows, "ROOT", package):
+                self.assertEqual(install_workflows.main(["--comfyui-root", str(comfy_root)]), 0)
+            folder = comfy_root / "user/default/workflows/hoi4_portraits"
+            self.assertEqual(len(list(folder.glob("*.json"))), 4)
 
     @unittest.skipIf(sys.platform == "win32", "directory symlinks require elevated Windows privileges")
     def test_runpod_workspace_uses_runtime_input_and_output(self) -> None:
@@ -891,6 +943,34 @@ class CustomNodeTests(unittest.TestCase):
             self.assertTrue((selected / "156x210/dds/test_00001.dds").is_file())
             with self.assertRaises(ValueError):
                 module._safe_output_prefix("../outside/test")
+
+    def test_savers_report_outputs_to_comfyui_history(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            module = self._load_module(root)
+            game = torch.rand((2, 210, 156, 3), dtype=torch.float32)
+            png = module.Hoi4SavePNG().save(game, "hoi4_portraits/156x210/batch_1/test")
+            self.assertEqual(set(png), {"ui", "result"})
+            self.assertIs(png["result"][0], game)
+            self.assertEqual(
+                png["ui"]["images"],
+                [
+                    {"filename": f"test_0000{n}.png", "subfolder": "hoi4_portraits/156x210/batch_1", "type": "output"}
+                    for n in (1, 2)
+                ],
+            )
+            dds = module.Hoi4SaveDDS().save(game, "hoi4_portraits/156x210/dds/test", "argb8888")
+            self.assertEqual(set(dds["ui"]), {"hoi4_dds"})
+            self.assertIs(dds["result"][0], game)
+            self.assertEqual(
+                dds["ui"]["hoi4_dds"],
+                [
+                    {"filename": f"test_0000{n}.dds", "subfolder": "hoi4_portraits/156x210/dds", "type": "output"}
+                    for n in (1, 2)
+                ],
+            )
+            for entry in dds["ui"]["hoi4_dds"]:
+                self.assertTrue((root / "output" / entry["subfolder"] / entry["filename"]).is_file())
 
     def test_dds_matches_vanilla_argb8888_portrait_profile(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

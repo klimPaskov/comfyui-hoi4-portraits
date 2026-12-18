@@ -106,7 +106,7 @@ def _runpod_files() -> dict[str, Path]:
         "source_portrait.jpg": ROOT / "docs" / "assets" / "examples" / "source_portrait.jpg",
     }
     for path in sorted((ROOT / "workflows").glob("*.json")):
-        if not path.name.endswith(".api.json") and path.name != "manifest.json":
+        if path.name != "manifest.json":
             files[f"workflows/{path.name}"] = path
     for path in sorted((ROOT / "backgrounds").glob("*.png")):
         files[f"backgrounds/{path.name}"] = path
