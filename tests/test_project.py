@@ -1054,19 +1054,28 @@ class CustomNodeTests(unittest.TestCase):
         self.assertIn('"Hoi4RestorationCache": Hoi4RestorationCache', source)
 
 
-class RunPodImageTests(unittest.TestCase):
-    def test_image_bakes_nodes_and_workflows_and_prepares_models_at_start(self) -> None:
+class RunPodBootTests(unittest.TestCase):
+    def test_boot_installs_before_comfyui_starts_and_prepares_models_in_the_background(self) -> None:
+        boot = (ROOT / "scripts" / "runpod_boot.sh").read_text(encoding="utf-8")
+        for needed in ("install_custom_node_packs.py", "install_workflows.py", "PIP_BREAK_SYSTEM_PACKAGES", "runpod_prepare.sh"):
+            self.assertIn(needed, boot)
+        self.assertLess(boot.index("install_into_image >"), boot.index("exec /start.sh"), "nodes are in place before ComfyUI starts")
+        self.assertTrue(boot.rstrip().endswith("exec /start.sh"), "the base image's own start script runs last")
+        prepare = (ROOT / "scripts" / "runpod_prepare.sh").read_text(encoding="utf-8")
+        for needed in ("hoi4_portraits_status.log", 'say "READY"', "apply_variant.py", "download_models.py", 'VARIANT="${HOI4_PORTRAITS_VARIANT:-fp8}"'):
+            self.assertIn(needed, prepare)
+
+    def test_the_runpod_archive_carries_the_boot_scripts(self) -> None:
+        from scripts.release import build_release_artifacts as build
+
+        files = build._runpod_files()
+        self.assertIn("scripts/runpod_boot.sh", files)
+        self.assertIn("scripts/runpod_prepare.sh", files)
+
+    def test_the_image_uses_the_same_install(self) -> None:
         dockerfile = (ROOT / "docker" / "runpod" / "Dockerfile").read_text(encoding="utf-8")
-        for needed in ("install_custom_node_packs.py", "install_workflows.py", "PIP_BREAK_SYSTEM_PACKAGES", "entrypoint.sh"):
-            self.assertIn(needed, dockerfile)
+        self.assertIn("runpod_boot.sh\" --install-only", dockerfile)
         self.assertNotIn("download_models.py", dockerfile, "model files are fetched at start, not baked")
-        entry = (ROOT / "docker" / "runpod" / "entrypoint.sh").read_text(encoding="utf-8")
-        self.assertIn("exec /start.sh", entry, "the base image's own start script still runs")
-        prepare = (ROOT / "docker" / "runpod" / "prepare.sh").read_text(encoding="utf-8")
-        self.assertIn("hoi4_portraits_status.log", prepare)
-        self.assertIn('say "READY"', prepare)
-        self.assertIn("apply_variant.py", prepare)
-        self.assertIn("download_models.py", prepare)
 
 
 if __name__ == "__main__":

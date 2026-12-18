@@ -4,7 +4,7 @@ This repository contains one current, internally consistent package.
 
 ## Release identity
 
-- Version: `1.0.3`
+- Version: `1.0.4`
 - Public workflows: exactly four
 - Model family: distilled FLUX.2 Klein 9B only, in full, FP8, and GGUF forms
 - Style adapter: the project's HOI4 style LoRA

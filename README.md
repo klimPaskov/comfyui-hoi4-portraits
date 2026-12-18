@@ -61,7 +61,7 @@ The [latest release](https://github.com/klimPaskov/comfyui-hoi4-portraits/releas
 ### Windows
 
 ```powershell
-.\HOI4-Portrait-Workflows-1.0.3-windows-x64.exe
+.\HOI4-Portrait-Workflows-1.0.4-windows-x64.exe
 ```
 
 Accept the FLUX.2 Klein 9B agreement first (see below), then let the wizard detect your GPU, ComfyUI installation, and recommended model. If ComfyUI is missing, it offers to install the official Windows portable package automatically; AMD detection selects the ROCm-enabled package. For manual selection, paste either the ComfyUI folder (`C:\ComfyUI`) or its full `main.py` path (`C:\ComfyUI\main.py`); quoted and dragged paths work too. The wizard also lets you choose the batch input and portrait output folders, which default to the local `Documents\hoi4-portraits` workspace. It installs the node packs, copies the workflows and example inputs, and downloads the models. After restarting ComfyUI, open **Workflows → hoi4_portraits** and queue.

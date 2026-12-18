@@ -35,6 +35,8 @@ CONSUMER_SCRIPTS = {
     "install_windows.ps1",
     "install_workflows.py",
     "requirements-download.txt",
+    "runpod_boot.sh",
+    "runpod_prepare.sh",
     "start_runpod.sh",
     "start_windows.ps1",
     "validate_comfyui_registry.py",
@@ -55,6 +57,8 @@ RUNPOD_SCRIPTS = {
     "install_custom_node_packs.py",
     "install_workflows.py",
     "requirements-download.txt",
+    "runpod_boot.sh",
+    "runpod_prepare.sh",
     "start_runpod.sh",
     "validate_comfyui_registry.py",
 }
