@@ -622,8 +622,8 @@ class InstallerTests(unittest.TestCase):
     def test_model_downloader_enables_high_performance_xet(self) -> None:
         self.assertEqual(download_models.os.environ["HF_XET_HIGH_PERFORMANCE"], "1")
         requirements = (ROOT / "scripts/requirements-download.txt").read_text()
-        self.assertIn("huggingface_hub>=0.30,<2", requirements)
-        self.assertIn("hf_xet>=1.5.2,<2", requirements)
+        self.assertIn("huggingface_hub>=0.30,<3", requirements)
+        self.assertIn("hf_xet>=1.5.2,<3", requirements)
         manifest = json.loads((ROOT / "models.json").read_text())
         grouped = [entry for entry in manifest["models"] if "huggingface.co" in entry["url"] and entry["size_bytes"] >= download_models.XET_MIN_SIZE_BYTES]
         self.assertTrue(all(len(entry.get("xet_hash", "")) == 64 for entry in grouped))
