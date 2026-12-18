@@ -68,6 +68,17 @@ def _safe_output_prefix(filename_prefix: str) -> tuple[Path, str]:
     return target_folder, prefix.name
 
 
+def _output_subfolder(target_folder: Path) -> str:
+    """Return the folder relative to ComfyUI's output folder, with forward slashes."""
+
+    output_dir = Path(folder_paths.get_output_directory())
+    try:
+        relative = target_folder.relative_to(output_dir)
+    except ValueError:
+        relative = Path(os.path.relpath(target_folder.resolve(strict=False), output_dir.resolve(strict=False)))
+    return relative.as_posix() if str(relative) != "." else ""
+
+
 def _safe_input_file(source_filename: str) -> Path:
     """Resolve an input file, including the installer-managed batch link."""
 
@@ -921,10 +932,13 @@ class Hoi4SavePNG:
         if extra_pnginfo:
             for key, value in extra_pnginfo.items():
                 metadata.add_text(str(key), json.dumps(value))
+        saved = []
+        subfolder = _output_subfolder(target_folder)
         for index, tensor in enumerate(images):
-            target = target_folder / f"{filename}_{counter + index:05d}.png"
-            _tensor_to_pil(tensor).save(target, format="PNG", pnginfo=metadata, compress_level=4)
-        return (images,)
+            name = f"{filename}_{counter + index:05d}.png"
+            _tensor_to_pil(tensor).save(target_folder / name, format="PNG", pnginfo=metadata, compress_level=4)
+            saved.append({"filename": name, "subfolder": subfolder, "type": "output"})
+        return {"ui": {"images": saved}, "result": (images,)}
 
 
 class Hoi4SaveDDS:
@@ -979,16 +993,20 @@ class Hoi4SaveDDS:
             alpha = np.full((array.shape[0], array.shape[1], 1), 255, dtype=np.uint8)
             prepared.append(Image.fromarray(np.concatenate((rgb, alpha), axis=2)))
         if not prepared:
-            return (images,)
+            return {"ui": {"hoi4_dds": []}, "result": (images,)}
         target_folder, filename = _safe_output_prefix(filename_prefix)
         counter = _next_output_counter(target_folder, filename, ".dds")
+        saved = []
+        subfolder = _output_subfolder(target_folder)
         for index, image in enumerate(prepared):
-            target = target_folder / f"{filename}_{counter + index:05d}.dds"
+            name = f"{filename}_{counter + index:05d}.dds"
+            target = target_folder / name
+            saved.append({"filename": name, "subfolder": subfolder, "type": "output"})
             if format == "dxt5":
                 image.save(target, format="DDS", pixel_format="DXT5")
             else:
                 image.save(target, format="DDS")
-        return (images,)
+        return {"ui": {"hoi4_dds": saved}, "result": (images,)}
 
 
 NODE_CLASS_MAPPINGS = {

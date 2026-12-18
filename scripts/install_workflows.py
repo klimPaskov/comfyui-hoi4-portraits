@@ -33,7 +33,12 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--comfyui-root must point to a ComfyUI checkout containing main.py")
     workflow_destination = comfy_root / "user" / "default" / "workflows" / "hoi4_portraits"
     workflow_destination.mkdir(parents=True, exist_ok=True)
-    desired_names = set(WORKFLOW_FILENAMES)
+    api_names = [
+        name[: -len(".json")] + ".api.json"
+        for name in WORKFLOW_FILENAMES
+        if (ROOT / "workflows" / (name[: -len(".json")] + ".api.json")).is_file()
+    ]
+    desired_names = set(WORKFLOW_FILENAMES) | set(api_names)
     removed = []
     for stale in sorted(workflow_destination.iterdir()):
         if stale.is_file() and stale.name not in desired_names:
@@ -46,6 +51,10 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"packaged workflow file not found: {source}")
         destination = workflow_destination / source.name
         _copy(source, destination)
+        installed.append(str(destination))
+    for api_name in api_names:
+        destination = workflow_destination / api_name
+        _copy(ROOT / "workflows" / api_name, destination)
         installed.append(str(destination))
     for background in sorted((ROOT / "backgrounds").glob("*.png")):
         _copy(background, comfy_root / "input" / background.name)
