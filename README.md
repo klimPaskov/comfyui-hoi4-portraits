@@ -70,7 +70,14 @@ Accept the FLUX.2 Klein 9B agreement first (see below), then let the wizard dete
 
 > **Starting on RunPod? Sign up with Google through my [referral link](https://runpod.io/?ref=9t44ghaf) (email sign-ups do not count). Once you add $10 you get a bonus: $5 in Europe, $5 to $500 elsewhere.**
 
-Open a Jupyter terminal on the pod and run:
+**With the ready template, no commands.** Deploy the public template [HOI4 Portraits ComfyUI](https://console.runpod.io/deploy?template=b9ubvqo5do&ref=9t44ghaf). It starts RunPod's own ComfyUI image and installs these workflows on launch. It uses no volume, so nothing is kept and nothing bills after you remove the Pod.
+
+1. Pick a GPU with 16 GB or more (an RTX A4000 is enough) and set `COMFYUI_PASSWORD` to 12 characters or more. The template's default model is GGUF `Q8_0`, which needs no Hugging Face token. For FP8, set `HOI4_PORTRAITS_VARIANT` to `fp8` and `HF_TOKEN` to your token.
+2. Deploy, then open port 8188 from **Connect** and sign in with your password. The models download in the background, one to six minutes after start. The file `hoi4_portraits_status.log` in ComfyUI's user folder ends in `READY` when they are in place.
+3. Open **Workflows**, then **hoi4_portraits**, and generate.
+4. Download your results (see below), then **terminate the Pod** so it stops billing.
+
+**With a terminal.** Open a Jupyter terminal on a ComfyUI Pod and run:
 
 ```bash
 (
