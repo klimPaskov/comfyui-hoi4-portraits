@@ -1,19 +1,20 @@
 #!/bin/bash
-# Runs on every Pod start: waits for the base image to put ComfyUI in place, writes the chosen model into the four
+# Started by runpod_boot.sh on every Pod start: waits for the base image to put ComfyUI in place, writes the chosen model into the four
 # workflows and downloads the model files. Progress goes to a status file that ComfyUI serves at
 # /api/userdata/hoi4_portraits_status.log, so a program driving the Pod can follow it. Its last line is
 # "READY" when the Pod can make portraits, or "FAILED: <reason>".
 #
 # Settings (Pod environment):
-#   HOI4_PORTRAITS_VARIANT   gguf (default), fp8 or full
-#   HOI4_PORTRAITS_GGUF      the GGUF quantization, default Q8_0 (used with gguf only)
-#   HF_TOKEN                 needed for the full model only
+#   HOI4_PORTRAITS_VARIANT   fp8 (default), gguf or full
+#   HOI4_PORTRAITS_GGUF      the GGUF quantization, default Q5_K_M (used with gguf only)
+#   HF_TOKEN                 needed for fp8 and full, not for gguf
 set -u
-ROOT="${HOI4_PORTRAITS_ROOT:-/opt/hoi4-portraits}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 COMFY_ROOT="${COMFYUI_ROOT:-/workspace/runpod-slim/ComfyUI}"
-VARIANT="${HOI4_PORTRAITS_VARIANT:-gguf}"
-QUANT="${HOI4_PORTRAITS_GGUF:-Q8_0}"
+VARIANT="${HOI4_PORTRAITS_VARIANT:-fp8}"
+QUANT="${HOI4_PORTRAITS_GGUF:-Q5_K_M}"
 PY=/usr/bin/python3.12
+[ -x "$PY" ] || PY="$(command -v python3)"
 STATUS_DIR="$COMFY_ROOT/user/default"
 STATUS="$STATUS_DIR/hoi4_portraits_status.log"
 STARTED=$(date +%s)
@@ -31,6 +32,7 @@ fail() {
 
 # 1. The base image copies ComfyUI from /opt/comfyui-baked on start. Wait for the copy, and for the workflows in it.
 for _ in $(seq 1 600); do
+  [ -f "$COMFY_ROOT/main.py" ] && [ "${HOI4_PORTRAITS_INSTALL_FAILED:-0}" = 1 ] && break
   [ -f "$COMFY_ROOT/main.py" ] && [ -f "$COMFY_ROOT/user/default/workflows/hoi4_portraits/hoi4_portrait_source.api.json" ] && break
   sleep 1
 done
@@ -38,6 +40,10 @@ done
 mkdir -p "$STATUS_DIR"
 : > "$STATUS"
 say "ComfyUI is in place at $COMFY_ROOT"
+if [ "${HOI4_PORTRAITS_INSTALL_FAILED:-0}" = 1 ]; then
+  tail -n 15 /tmp/hoi4-boot.log 2> /dev/null | while IFS= read -r line; do say "install: $line"; done
+  fail "the portrait nodes could not be installed (the lines above are the end of the install log)"
+fi
 
 case "$VARIANT" in
   gguf | fp8 | full) ;;

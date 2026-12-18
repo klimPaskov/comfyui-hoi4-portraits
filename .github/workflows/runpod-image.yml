@@ -35,6 +35,30 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Start RunPod's own image with scripts/runpod_boot.sh and wait for the portrait nodes (CPU only)
+        run: |
+          BASE=$(sed -n 's/^ARG BASE_IMAGE=//p' docker/runpod/Dockerfile)
+          mkdir -p "$RUNNER_TEMP/boot/runpod-slim"
+          echo "--cpu" > "$RUNNER_TEMP/boot/runpod-slim/comfyui_args.txt"
+          docker run -d --name boot-check -e COMFYUI_PASSWORD=bootcheck-not-secret -e HOI4_PORTRAITS_SKIP_MODELS=1 \
+            -v "$RUNNER_TEMP/boot:/workspace" -v "$PWD:/opt/hoi4-runtime:ro" \
+            --entrypoint /usr/bin/tini "$BASE" -s -g -- /bin/bash /opt/hoi4-runtime/scripts/runpod_boot.sh
+          ok=0
+          for i in $(seq 1 90); do
+            if docker logs boot-check 2>&1 | grep -q "ComfyUI is READY"; then ok=1; break; fi
+            if docker logs boot-check 2>&1 | grep -q "ComfyUI exited unexpectedly\|ComfyUI was killed"; then break; fi
+            sleep 10
+          done
+          docker logs boot-check 2>&1 | tail -n 60
+          echo "--- install log"; docker exec boot-check cat /tmp/hoi4-boot.log 2>&1 | tail -n 30 || true
+          echo "--- status"; docker exec boot-check cat /workspace/runpod-slim/ComfyUI/user/default/hoi4_portraits_status.log 2>&1 || true
+          node=$(docker exec boot-check curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18188/object_info/Hoi4SaveDDS || true)
+          body=$(docker exec boot-check curl -s http://127.0.0.1:18188/object_info/Hoi4SaveDDS | head -c 80 || true)
+          echo "Hoi4SaveDDS: HTTP $node $body"
+          docker rm -f boot-check > /dev/null
+          [ "$ok" = 1 ] || { echo "ComfyUI did not start"; exit 1; }
+          case "$body" in *Hoi4SaveDDS*) ;; *) echo "the portrait nodes did not load"; exit 1 ;; esac
+
       - name: Image name
         id: name
         env:
@@ -57,7 +81,8 @@ jobs:
             for w in source text_to_image batch processing_only; do
               test -f "/opt/comfyui-baked/user/default/workflows/hoi4_portraits/hoi4_portrait_${w}.api.json"
             done
-            bash -n /opt/hoi4-portraits/docker/prepare.sh
+            bash -n /opt/hoi4-portraits/scripts/runpod_prepare.sh
+            bash -n /opt/hoi4-portraits/scripts/runpod_boot.sh
             bash -n /opt/hoi4-portraits/docker/entrypoint.sh
             ls /opt/comfyui-baked/custom_nodes
             /usr/bin/python3.12 -c "import numpy, PIL; print(\"python packages ok\")"
