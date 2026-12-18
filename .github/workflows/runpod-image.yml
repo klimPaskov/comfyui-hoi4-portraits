@@ -63,5 +63,23 @@ jobs:
             /usr/bin/python3.12 -c "import numpy, PIL; print(\"python packages ok\")"
           '
 
+      - name: Start the image and wait for ComfyUI (CPU only)
+        run: |
+          mkdir -p "$RUNNER_TEMP/ws/runpod-slim"
+          echo "--cpu" > "$RUNNER_TEMP/ws/runpod-slim/comfyui_args.txt"
+          docker run -d --name start-check -e COMFYUI_PASSWORD=startcheck-not-secret -e HOI4_PORTRAITS_SKIP_MODELS=1 \
+            -v "$RUNNER_TEMP/ws:/workspace" "${{ steps.name.outputs.ref }}"
+          ok=0
+          for i in $(seq 1 90); do
+            if docker logs start-check 2>&1 | grep -q "ComfyUI is READY"; then ok=1; break; fi
+            if docker logs start-check 2>&1 | grep -q "ComfyUI exited unexpectedly\|ComfyUI was killed"; then break; fi
+            sleep 10
+          done
+          docker logs start-check 2>&1 | tail -n 250
+          echo "--- prepare log"
+          docker exec start-check cat /tmp/hoi4-prepare.log 2>&1 | tail -n 40 || true
+          docker rm -f start-check > /dev/null
+          [ "$ok" = 1 ] || { echo "ComfyUI did not start"; exit 1; }
+
       - name: Publish
         run: docker push "${{ steps.name.outputs.ref }}"
