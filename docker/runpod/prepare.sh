@@ -50,7 +50,8 @@ VARIANT_ARGS=(--comfyui-root "$COMFY_ROOT" --variant "$VARIANT")
 $PY "$ROOT/scripts/apply_variant.py" "${VARIANT_ARGS[@]}" >> /tmp/hoi4-prepare.log 2>&1 || fail "apply_variant.py failed"
 say "workflows set to $VARIANT${VARIANT:+ }$([ "$VARIANT" = gguf ] && echo "$QUANT")"
 
-# 3. The model files, onto the Pod's own disk.
+# 3. The model files, onto the Pod's own disk. HOI4_PORTRAITS_SKIP_MODELS=1 skips them (the image's start check).
+if [ "${HOI4_PORTRAITS_SKIP_MODELS:-0}" = 1 ]; then say "model download skipped"; say "READY"; exit 0; fi
 say "downloading the models"
 $PY "$ROOT/scripts/download_models.py" "${VARIANT_ARGS[@]}" >> /tmp/hoi4-prepare.log 2>&1 || fail "download_models.py failed, see /tmp/hoi4-prepare.log on the Pod"
 BYTES=$(du -sb "$COMFY_ROOT/models" 2> /dev/null | cut -f1)
