@@ -1054,5 +1054,20 @@ class CustomNodeTests(unittest.TestCase):
         self.assertIn('"Hoi4RestorationCache": Hoi4RestorationCache', source)
 
 
+class RunPodImageTests(unittest.TestCase):
+    def test_image_bakes_nodes_and_workflows_and_prepares_models_at_start(self) -> None:
+        dockerfile = (ROOT / "docker" / "runpod" / "Dockerfile").read_text(encoding="utf-8")
+        for needed in ("install_custom_node_packs.py", "install_workflows.py", "PIP_BREAK_SYSTEM_PACKAGES", "entrypoint.sh"):
+            self.assertIn(needed, dockerfile)
+        self.assertNotIn("download_models.py", dockerfile, "model files are fetched at start, not baked")
+        entry = (ROOT / "docker" / "runpod" / "entrypoint.sh").read_text(encoding="utf-8")
+        self.assertIn("exec /start.sh", entry, "the base image's own start script still runs")
+        prepare = (ROOT / "docker" / "runpod" / "prepare.sh").read_text(encoding="utf-8")
+        self.assertIn("hoi4_portraits_status.log", prepare)
+        self.assertIn('say "READY"', prepare)
+        self.assertIn("apply_variant.py", prepare)
+        self.assertIn("download_models.py", prepare)
+
+
 if __name__ == "__main__":
     unittest.main()
