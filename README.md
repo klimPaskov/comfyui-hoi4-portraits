@@ -6,7 +6,7 @@
 
 Create Hearts of Iron IV-style leader portraits with ComfyUI, FLUX.2 Klein 9B, and the project's 2500-step HOI4 style LoRA.
 
-The same workflows open locally, on RunPod, and in Comfy Cloud. RunPod defaults to FP8, while the Windows installer uses GPU detection to recommend a suitable model; GGUF and full BF16 remain available as manual selections. Every workflow saves **HOI4-ready 156×210 DDS files** for a mod's `gfx/leaders/TAG/` folder.
+The same workflows open locally and on RunPod. RunPod defaults to FP8, while the Windows installer uses GPU detection to recommend a suitable model; GGUF and full BF16 remain available as manual selections. Every workflow saves **HOI4-ready 156×210 DDS files** for a mod's `gfx/leaders/TAG/` folder.
 
 ## Portrait results
 
@@ -179,7 +179,6 @@ The source workflow starts with fixed seeds `757254001619850`, `629907966167866`
 - [Hugging Face model access and read-only token](docs/hugging-face.md)
 - [Workflow controls and graph structure](docs/workflows.md)
 - [Output folders, filenames, and export format](docs/output-layout.md)
-- [Comfy Cloud](docs/comfy-cloud.md)
 - [Local and RunPod installation, storage and VRAM requirements](docs/local-install.md)
 - [Contributing](https://github.com/klimPaskov/comfyui-hoi4-portraits/blob/codex/portrait-pipeline/CONTRIBUTING.md)
 - [Third-party model terms](THIRD_PARTY_LICENSES.md)

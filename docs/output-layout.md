@@ -19,7 +19,7 @@ Batch inputs go in `/workspace/hoi4-portrait-runpod/input/`. Outputs use this st
 /workspace/hoi4-portrait-runpod/output/156x210/<batch_name>/dds/ — batch HOI4-ready DDS files
 ```
 
-Windows uses the input and output folders selected during installation. Manual and Comfy Cloud installations use the same subfolders under `ComfyUI/output/hoi4_portraits/`.
+Windows uses the input and output folders selected during installation. Manual and RunPod installations use the same subfolders under `ComfyUI/output/hoi4_portraits/`.
 
 ## Names and sizes
 
