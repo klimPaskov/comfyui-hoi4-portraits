@@ -9,7 +9,7 @@ description = "HOI4 portrait workflows for ComfyUI with the distilled FLUX.2 Kle
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-authors = [{ name = "Klim Paskov" }]
+authors = [{ name = "Hoops McCann" }]
 dependencies = []
 classifiers = [
   "License :: OSI Approved :: MIT License",
