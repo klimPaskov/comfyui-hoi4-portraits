@@ -50,7 +50,7 @@ The installer downloads only the model variant you choose. Minimum storage inclu
 
 Every variant includes Qwen, the VAE, the 2500-step HOI4 style LoRA, all three Adonis models, RealESRGAN, BiRefNet, and the face detectors. Refine stays installed as the official alternative first pass; the default graph uses Base → Post. Storage and VRAM requirements are documented in [`docs/local-install.md`](docs/local-install.md).
 
-The [latest release](https://github.com/klimPaskov/comfyui-hoi4-portraits/releases/latest) contains:
+The [latest release](https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits/releases/latest) contains:
 
 - a model-free ZIP for manual installs;
 - a **Windows x64 installer wizard** that detects the GPU, recommends a suitable model, offers to install the official ComfyUI portable package when ComfyUI is missing, uses the ROCm package for AMD GPUs, lets you pick any model combination, and installs the workflows, custom nodes, and models;
@@ -89,7 +89,7 @@ COMFY_ROOT=/workspace/runpod-slim/ComfyUI
 RUNTIME_DIR=/workspace/hoi4-portrait-runpod
 test -f "$COMFY_ROOT/main.py" || { echo "ComfyUI not found at $COMFY_ROOT; set COMFY_ROOT to the folder containing main.py."; exit 1; }
 mkdir -p "$RUNTIME_DIR"
-curl -fsSL "https://github.com/klimPaskov/comfyui-hoi4-portraits/releases/latest/download/HOI4-Portrait-RunPod.tar.gz" | tar -xz -C "$RUNTIME_DIR"
+curl -fsSL "https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits/releases/latest/download/HOI4-Portrait-RunPod.tar.gz" | tar -xz -C "$RUNTIME_DIR"
 "$RUNTIME_DIR/scripts/install_runpod.sh" "$COMFY_ROOT" --variant fp8
 )
 ```
@@ -107,7 +107,7 @@ Generated files are in `/workspace/hoi4-portrait-runpod/output`. For direct SCP 
 ## Manual install
 
 ```bash
-git clone https://github.com/klimPaskov/comfyui-hoi4-portraits.git
+git clone https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits.git
 cd comfyui-hoi4-portraits
 python scripts/install_workflows.py --comfyui-root /path/to/ComfyUI
 python scripts/install_custom_node_packs.py --comfyui-root /path/to/ComfyUI
@@ -182,7 +182,7 @@ The source workflow starts with fixed seeds `757254001619850`, `629907966167866`
 - [Workflow controls and graph structure](docs/workflows.md)
 - [Output folders, filenames, and export format](docs/output-layout.md)
 - [Local and RunPod installation, storage and VRAM requirements](docs/local-install.md)
-- [Contributing](https://github.com/klimPaskov/comfyui-hoi4-portraits/blob/codex/portrait-pipeline/CONTRIBUTING.md)
+- [Contributing](https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits/blob/codex/portrait-pipeline/CONTRIBUTING.md)
 - [Third-party model terms](THIRD_PARTY_LICENSES.md)
 
 ## License and trademark

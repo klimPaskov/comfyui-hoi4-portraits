@@ -17,8 +17,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/klimPaskov/comfyui-hoi4-portraits"
-Issues = "https://github.com/klimPaskov/comfyui-hoi4-portraits/issues"
+Homepage = "https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits"
+Issues = "https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits/issues"
 LoRA = "https://huggingface.co/Hoops-McCann/hoi4-portraits-flux2-klein-9b-lora"
 
 [project.optional-dependencies]

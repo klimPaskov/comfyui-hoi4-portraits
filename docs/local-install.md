@@ -61,7 +61,7 @@ COMFY_ROOT=/workspace/runpod-slim/ComfyUI
 RUNTIME_DIR=/workspace/hoi4-portrait-runpod
 test -f "$COMFY_ROOT/main.py" || { echo "ComfyUI not found at $COMFY_ROOT; set COMFY_ROOT to the folder containing main.py."; exit 1; }
 mkdir -p "$RUNTIME_DIR"
-curl -fsSL "https://github.com/klimPaskov/comfyui-hoi4-portraits/releases/latest/download/HOI4-Portrait-RunPod.tar.gz" | tar -xz -C "$RUNTIME_DIR"
+curl -fsSL "https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits/releases/latest/download/HOI4-Portrait-RunPod.tar.gz" | tar -xz -C "$RUNTIME_DIR"
 "$RUNTIME_DIR/scripts/install_runpod.sh" "$COMFY_ROOT" --variant fp8
 )
 ```
