@@ -9,7 +9,7 @@ FROM ${BASE_IMAGE}
 
 # Links the published package to this repository, which lets the workflow token publish it and makes it public with
 # the repository.
-LABEL org.opencontainers.image.source="https://github.com/hoops-mccann-dev/comfyui-hoi4-portraits"
+LABEL org.opencontainers.image.source="https://github.com/hoopsmc/comfyui-hoi4-portraits"
 LABEL org.opencontainers.image.description="ComfyUI with the HOI4 portrait nodes and workflows built in, for RunPod Pods"
 LABEL org.opencontainers.image.licenses="MIT"
 
