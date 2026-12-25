@@ -185,6 +185,21 @@ The source workflow starts with fixed seeds `757254001619850`, `629907966167866`
 - [Contributing](https://github.com/hoopsmc/comfyui-hoi4-portraits/blob/codex/portrait-pipeline/CONTRIBUTING.md)
 - [Third-party model terms](THIRD_PARTY_LICENSES.md)
 
+## More HOI4 Factory tools
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/hoopsmc/hoi4-script-extender">HOI4 Script Extender</a></h3>
+      Lets mods react to battles, close borders and change the ground with ordinary script. Windows, open beta 1.20.3.
+    </td>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/hoopsmc/hoi4-blender-tools">HOI4 Blender Tools</a></h3>
+      Open, edit, check and export the game's models and animations in Blender.
+    </td>
+  </tr>
+</table>
+
 ## License and trademark
 
 Project-owned code, workflows, documentation, backgrounds, and the published LoRA are MIT licensed; third-party models retain their own terms. The FLUX.2 Klein 9B model is gated and non-commercial; using the MIT-licensed workflow or LoRA does not remove those model restrictions. Hearts of Iron IV is a trademark of Paradox Interactive. This community project is not affiliated with or endorsed by Paradox Interactive.
